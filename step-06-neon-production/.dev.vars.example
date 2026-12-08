@@ -1,0 +1,6 @@
+# Copy this file to .dev.vars for local development (never commit .dev.vars)
+BETTER_AUTH_SECRET=replace-with-a-random-32-byte-hex-secret
+BETTER_AUTH_URL=http://localhost:8787
+NEON_URL=postgres://user:password@ep-example.region.aws.neon.tech/neondb?sslmode=require
+NEON_CONNECTOR_URL=postgres://stockroom_connector:password@ep-example.region.aws.neon.tech/neondb?sslmode=require
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://stockroom_connector:password@ep-example.region.aws.neon.tech/neondb?sslmode=require
