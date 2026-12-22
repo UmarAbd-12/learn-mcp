@@ -26,6 +26,10 @@ export default defineConfig({
   plugins: [
     cloudflareTest({
       wrangler: { configPath: "./wrangler.jsonc" },
+      remoteBindings:
+        process.env.CI === "true" && !process.env.CLOUDFLARE_API_TOKEN
+          ? false
+          : undefined,
       miniflare: {
         bindings: {
           USE_TEST_EMBEDDER: "true",
