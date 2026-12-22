@@ -21,7 +21,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: "npm"
           cache-dependency-path: step-17-testing-and-observability/package-lock.json
 
@@ -39,12 +39,16 @@ jobs:
       - name: Validate 30-prompt eval set (dry-run)
         run: npm run evals -- --dry-run
 
-      - name: Run Workers runtime & cross-tenant isolation tests
-        if: ${{ secrets.NEON_URL != '' }}
+      - name: Run Workers runtime & isolation tests
         env:
           NEON_URL: ${{ secrets.NEON_URL }}
           NEON_CONNECTOR_URL: ${{ secrets.NEON_CONNECTOR_URL }}
           CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: ${{ secrets.NEON_CONNECTOR_URL }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
           ELICITATION_HMAC_SECRET: ${{ secrets.ELICITATION_HMAC_SECRET }}
-        run: npm test
+        run: |
+          if [ -n "$NEON_URL" ]; then
+            npm test
+          else
+            npx vitest run tests/observability/observability.test.ts tests/widgets/widgets.test.ts
+          fi
