@@ -1,0 +1,22 @@
+[
+  { "id": 1, "prompt": "How are we doing overall this month?", "expectedTool": "get_dashboard_overview", "expectedWidget": "ui://widgets/kpi-overview.html" },
+  { "id": 2, "prompt": "Are we hitting our monthly sales target?", "expectedTool": "get_dashboard_overview", "expectedWidget": "ui://widgets/kpi-overview.html" },
+  { "id": 3, "prompt": "Give me an executive KPI snapshot of revenue and pending orders.", "expectedTool": "get_dashboard_overview", "expectedWidget": "ui://widgets/kpi-overview.html" },
+  { "id": 4, "prompt": "How did our revenue trend month by month?", "expectedTool": "get_sales_summary", "expectedWidget": "ui://widgets/sales-chart.html" },
+  { "id": 5, "prompt": "Which products are our best sellers?", "expectedTool": "get_sales_summary", "expectedWidget": "ui://widgets/sales-chart.html" },
+  { "id": 6, "prompt": "Who are our top customers by fulfilled revenue?", "expectedTool": "get_sales_summary", "expectedWidget": "ui://widgets/sales-chart.html" },
+  { "id": 7, "prompt": "Show me our recent orders.", "expectedTool": "list_orders", "expectedWidget": "ui://widgets/orders-table.html" },
+  { "id": 8, "prompt": "Which orders are still pending?", "expectedTool": "list_orders", "expectedWidget": "ui://widgets/orders-table.html" },
+  { "id": 9, "prompt": "Find all orders for Karachi Foods.", "expectedTool": "list_orders", "expectedWidget": "ui://widgets/orders-table.html" },
+  { "id": 10, "prompt": "Show me orders that include Basmati rice.", "expectedTool": "list_orders", "expectedWidget": "ui://widgets/orders-table.html" },
+  { "id": 11, "prompt": "I want to enter a new order interactively.", "expectedTool": "open_order_form", "expectedWidget": "ui://widgets/order-form.html" },
+  { "id": 12, "prompt": "Place a pending order for Karachi Foods for 5 bags of Basmati rice.", "expectedTool": "create_order", "expectedWidget": "ui://widgets/order-form.html" },
+  { "id": 13, "prompt": "Start a draft order with 2 units of cooking oil.", "expectedTool": "add_to_draft", "expectedWidget": "ui://widgets/order-form.html" },
+  { "id": 14, "prompt": "What's in my draft order right now?", "expectedTool": "view_draft", "expectedWidget": "ui://widgets/order-form.html" },
+  { "id": 15, "prompt": "Submit my draft order.", "expectedTool": "submit_draft", "expectedWidget": "ui://widgets/order-form.html" },
+  { "id": 16, "prompt": "Generate a formal sales report for this month.", "expectedTool": "generate_sales_report", "expectedWidget": "ui://widgets/task-status.html" },
+  { "id": 17, "prompt": "Check the status of my latest sales report.", "expectedTool": "get_report_status", "expectedWidget": "ui://widgets/task-status.html" },
+  { "id": 18, "prompt": "What is our return policy for damaged items?", "expectedTool": "search_sales_policy", "expectedWidget": null },
+  { "id": 19, "prompt": "Notify me whenever a new order comes in.", "expectedTool": "subscribe_events", "expectedWidget": null },
+  { "id": 20, "prompt": "Any recent order or sales target events I should know about?", "expectedTool": "list_recent_events", "expectedWidget": null }
+]
