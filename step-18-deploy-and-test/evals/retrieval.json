@@ -1,0 +1,72 @@
+[
+  {
+    "orgId": "demo-org",
+    "question": "Can I give a 15% introductory discount to a first-time buyer?",
+    "expectedDocument": "discount-policy.md",
+    "expectedLine": 1
+  },
+  {
+    "orgId": "demo-org",
+    "question": "How many cartons are needed for a bulk wholesale volume discount?",
+    "expectedDocument": "discount-policy.md",
+    "expectedLine": 2
+  },
+  {
+    "orgId": "demo-org",
+    "question": "What is our returns rule for unopened items?",
+    "expectedDocument": "returns-policy.md",
+    "expectedLine": 1
+  },
+  {
+    "orgId": "demo-org",
+    "question": "What happens if a customer opens a cold-chain refrigerated item and wants a refund?",
+    "expectedDocument": "returns-policy.md",
+    "expectedLine": 3
+  },
+  {
+    "orgId": "demo-org",
+    "question": "What invoice payment terms do approved POs get?",
+    "expectedDocument": "credit-terms.md",
+    "expectedLine": 1
+  },
+  {
+    "orgId": "demo-org",
+    "question": "Can customers pay us using Bitcoin or cryptocurrency?",
+    "abstain": true
+  },
+  {
+    "orgId": "beta-org",
+    "question": "What is the maximum introductory discount for a new customer?",
+    "expectedDocument": "discount-policy.md",
+    "expectedLine": 1
+  },
+  {
+    "orgId": "beta-org",
+    "question": "Who has to approve a discount higher than 5%?",
+    "expectedDocument": "discount-policy.md",
+    "expectedLine": 3
+  },
+  {
+    "orgId": "beta-org",
+    "question": "How many days does a customer have to return unopened items?",
+    "expectedDocument": "returns-policy.md",
+    "expectedLine": 1
+  },
+  {
+    "orgId": "beta-org",
+    "question": "Are opened items eligible for a refund if not damaged?",
+    "expectedDocument": "returns-policy.md",
+    "expectedLine": 2
+  },
+  {
+    "orgId": "beta-org",
+    "question": "What are the invoice payment terms for standard accounts?",
+    "expectedDocument": "credit-terms.md",
+    "expectedLine": 1
+  },
+  {
+    "orgId": "beta-org",
+    "question": "What is our company dress code for warehouse staff?",
+    "abstain": true
+  }
+]

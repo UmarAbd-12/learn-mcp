@@ -1,0 +1,106 @@
+name: Step 18 CI/CD (Test, Staging Deploy, Evals & Production Gate)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-ci-cd.yml"
+  pull_request:
+    paths:
+      - "step-18-deploy-and-test/**"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run build:skills && npm run build:widgets
+      - run: npm run typecheck
+      - run: npm run evals -- --dry-run
+      - name: Run Workers runtime tests
+        env:
+          NEON_URL: ${{ secrets.NEON_URL }}
+          NEON_CONNECTOR_URL: ${{ secrets.NEON_CONNECTOR_URL }}
+          CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: ${{ secrets.NEON_CONNECTOR_URL }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          ELICITATION_HMAC_SECRET: ${{ secrets.ELICITATION_HMAC_SECRET }}
+        run: |
+          if [ -n "$NEON_URL" ]; then
+            npm test
+          else
+            npx vitest run tests/observability/observability.test.ts
+          fi
+
+  deploy-staging:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Deploy to staging (when CLOUDFLARE_API_TOKEN is configured)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+            npm run deploy:staging
+          else
+            echo "CLOUDFLARE_API_TOKEN not set; skipping staging deploy in CI."
+          fi
+      - name: Run evals against staging (when ANTHROPIC_API_KEY is configured)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MCP_STAGING_URL: https://learn-mcp-step-18-staging.uabdm.workers.dev/mcp
+          MCP_BEARER_TOKEN: ${{ secrets.MCP_STAGING_BEARER_TOKEN }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ] && [ -n "$MCP_BEARER_TOKEN" ]; then
+            npm run evals
+          else
+            npm run evals -- --dry-run
+          fi
+
+  deploy-production:
+    needs: deploy-staging
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Deploy to production (when CLOUDFLARE_API_TOKEN is configured)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+            npm run deploy:production
+          else
+            echo "CLOUDFLARE_API_TOKEN not set; skipping production deploy in CI."
+          fi
