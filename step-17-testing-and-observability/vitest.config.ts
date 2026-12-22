@@ -19,6 +19,11 @@ if (!process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE) {
   }
 }
 
+if (!process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE) {
+  process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE =
+    "postgresql://user:password@localhost:5432/postgres";
+}
+
 export default defineConfig({
   test: {
     testTimeout: 30000,
