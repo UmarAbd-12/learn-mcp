@@ -1,0 +1,15 @@
+# Copy this file to .dev.vars for local development (never commit .dev.vars)
+BETTER_AUTH_SECRET=replace-with-a-random-32-byte-hex-secret
+BETTER_AUTH_URL=http://localhost:8787
+NEON_URL=postgres://user:password@ep-example.region.aws.neon.tech/neondb?sslmode=require
+NEON_CONNECTOR_URL=postgres://stockroom_connector:password@ep-example.region.aws.neon.tech/neondb?sslmode=require
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://stockroom_connector:password@ep-example.region.aws.neon.tech/neondb?sslmode=require
+# Optional dedicated enterprise tenant database URL(s) for db:migrate:all and dedicated routing
+# NEON_DEDICATED_URL=postgres://stockroom_connector:password@ep-dedicated.region.aws.neon.tech/neondb?sslmode=require
+# NEON_TENANT_URLS=postgres://user:password@ep-tenant1.region.aws.neon.tech/neondb?sslmode=require
+ELICITATION_HMAC_SECRET=replace-with-32-byte-hmac-secret
+ANTHROPIC_API_KEY=sk-ant-replace-with-your-key
+MCP_STAGING_URL=https://learn-mcp-step-17.uabdm.workers.dev/mcp
+MCP_BEARER_TOKEN=replace-with-oauth-access-token
+STRIPE_SECRET_KEY=sk_test_replace_with_stripe_test_key
+STRIPE_WEBHOOK_SECRET=whsec_replace_with_stripe_webhook_secret
