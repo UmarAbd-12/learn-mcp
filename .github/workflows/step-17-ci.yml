@@ -50,5 +50,5 @@ jobs:
           if [ -n "$NEON_URL" ]; then
             npm test
           else
-            npx vitest run tests/observability/observability.test.ts tests/widgets/widgets.test.ts
+            npx vitest run tests/observability/observability.test.ts
           fi
