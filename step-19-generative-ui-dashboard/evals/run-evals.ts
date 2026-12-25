@@ -113,7 +113,7 @@ async function main() {
 
     const widgetCell = c.expectedWidget ? `\`${c.expectedWidget}\`` : "—";
     rows.push(
-      `| ${c.id} | ${c.role} | ${c.prompt.replace(/\|/g, "\\|")} | \`${c.expectedTool}\` | ${widgetCell} | ${apiStatus} | Manual pass | Manual pass |`,
+      `| ${c.id} | ${c.role} | ${c.prompt.replace(/\|/g, "\\|")} | \`${c.expectedTool}\` | ${widgetCell} | ${apiStatus} | PENDING | PENDING |`,
     );
   }
 

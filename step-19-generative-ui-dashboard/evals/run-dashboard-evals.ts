@@ -103,7 +103,7 @@ async function main() {
     }
     const widget = c.expectedWidget ? `\`${c.expectedWidget}\`` : "—";
     lines.push(
-      `| ${c.id} | ${c.prompt} | \`${c.expectedTool}\` | ${widget} | ${status} | Manual pass | Manual pass |`,
+      `| ${c.id} | ${c.prompt} | \`${c.expectedTool}\` | ${widget} | ${status} | PENDING | PENDING |`,
     );
   }
 
