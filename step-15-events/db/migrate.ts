@@ -21,6 +21,40 @@ function getNeonUrl(): string {
   );
 }
 
+
+function getConnectorPassword(): string | null {
+  if (process.env.CONNECTOR_PASSWORD) return process.env.CONNECTOR_PASSWORD;
+  const urlStr = process.env.NEON_CONNECTOR_URL;
+  if (urlStr) {
+    try { return decodeURIComponent(new URL(urlStr).password); } catch {}
+  }
+  const devVarsPath = path.resolve(process.cwd(), ".dev.vars");
+  if (existsSync(devVarsPath)) {
+    for (const line of readFileSync(devVarsPath, "utf8").split(/\r?\n/)) {
+      const m = line.match(/^CONNECTOR_PASSWORD=(.+)$/);
+      if (m) return m[1].trim().replace(/^["']|["']$/g, "");
+      const u = line.match(/^NEON_CONNECTOR_URL=(.+)$/);
+      if (u) {
+        try { return decodeURIComponent(new URL(u[1].trim().replace(/^["']|["']$/g, "")).password); } catch {}
+      }
+    }
+  }
+  return null;
+}
+
+async function ensureConnectorPassword(client: { query: (sql: string, params?: unknown[]) => Promise<unknown> }) {
+  const pw = getConnectorPassword();
+  if (!pw) return;
+  const escaped = pw.replace(/'/g, "''");
+  await client.query(`DO $ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'stockroom_connector') THEN
+      EXECUTE format('CREATE ROLE stockroom_connector WITH LOGIN NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD %L', '${escaped}');
+    ELSE
+      EXECUTE format('ALTER ROLE stockroom_connector WITH PASSWORD %L', '${escaped}');
+    END IF;
+  END $;`);
+}
+
 async function main() {
   const pool = new Pool({ connectionString: getNeonUrl() });
   const migrationsDir = path.resolve(process.cwd(), "db/migrations");
@@ -63,6 +97,7 @@ async function main() {
         throw err;
       }
     }
+    await ensureConnectorPassword(client);
     console.log("All Neon migrations are up to date.");
   } finally {
     client.release();
