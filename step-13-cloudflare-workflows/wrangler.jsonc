@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "learn-mcp-step-13",
   "main": "src/index.ts",
-  "compatibility_date": "2026-12-17",
+  "compatibility_date": "2026-12-14",
   "d1_databases": [
     {
       "binding": "DB",
@@ -61,7 +61,7 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "0f4e2989c8f1471c8b49bbc179c6f609"
+      "id": "54e882a46ac7436c833216af950773e3"
     }
   ]
 }

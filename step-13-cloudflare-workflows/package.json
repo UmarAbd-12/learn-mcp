@@ -19,9 +19,9 @@
   "dependencies": {
     "@better-auth/cimd": "^1.7.29",
     "@better-auth/oauth-provider": "^1.7.29",
-    "@modelcontextprotocol/ext-apps": "latest",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
     "@modelcontextprotocol/server": "^2.4.0",
-    "@neondatabase/serverless": "latest",
+    "@neondatabase/serverless": "^1.2.2",
     "agents": "^0.34.1",
     "better-auth": "^1.7.29",
     "kysely": "^0.29.9",
@@ -33,13 +33,13 @@
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.10.1",
-    "@types/node": "latest",
+    "@types/node": "^26.6.11",
     "@types/pg": "^8.15.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "esbuild": "latest",
+    "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
-    "vitest": "latest",
-    "wrangler": "latest"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.1"
   }
 }
