@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "learn-mcp-step-17",
   "main": "src/index.ts",
-  "compatibility_date": "2026-12-17",
+  "compatibility_date": "2026-12-16",
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
@@ -80,7 +80,7 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "9decb18315824221b43775a3bc8d92b4"
+      "id": "6ad0bbd61b974cbf80a20dc04f6b9db2"
     }
   ]
 }
