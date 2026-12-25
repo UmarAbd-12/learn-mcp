@@ -14,15 +14,15 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "learn-mcp-step-06-auth",
-      "database_id": "6b7c4e0e-28bf-4fe1-9e11-6f1f947da118",
+      "database_name": "learn-mcp-step-18-staging-auth",
+      "database_id": "02332ccd-d16a-49e2-9c48-17a766617d61",
       "migrations_dir": "migrations"
     }
   ],
   "kv_namespaces": [
     {
       "binding": "KV",
-      "id": "6695ae8b547c4ba58f39bb6dd23a0ab8"
+      "id": "321c784ec6b54dc3aa9297e09e248d74"
     }
   ],
   "ai": {
@@ -80,7 +80,7 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "1d88352884a648fb8ff7e5abbf1f955e"
+      "id": "ceaa711eabbe4b5ba583ac7f4c2dfa13"
     }
   ],
   "env": {
@@ -97,15 +97,15 @@
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "learn-mcp-step-06-auth",
-          "database_id": "6b7c4e0e-28bf-4fe1-9e11-6f1f947da118",
+          "database_name": "learn-mcp-step-18-staging-auth",
+          "database_id": "02332ccd-d16a-49e2-9c48-17a766617d61",
           "migrations_dir": "migrations"
         }
       ],
       "kv_namespaces": [
         {
           "binding": "KV",
-          "id": "6695ae8b547c4ba58f39bb6dd23a0ab8"
+          "id": "321c784ec6b54dc3aa9297e09e248d74"
         }
       ],
       "ai": {
@@ -157,7 +157,7 @@
       "hyperdrive": [
         {
           "binding": "HYPERDRIVE",
-          "id": "1d88352884a648fb8ff7e5abbf1f955e"
+          "id": "ceaa711eabbe4b5ba583ac7f4c2dfa13"
         }
       ]
     },
@@ -174,15 +174,15 @@
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "learn-mcp-step-06-auth",
-          "database_id": "6b7c4e0e-28bf-4fe1-9e11-6f1f947da118",
+          "database_name": "learn-mcp-step-18-prod-auth",
+          "database_id": "5ad595d5-31a5-4241-befb-b255df00b3ed",
           "migrations_dir": "migrations"
         }
       ],
       "kv_namespaces": [
         {
           "binding": "KV",
-          "id": "6695ae8b547c4ba58f39bb6dd23a0ab8"
+          "id": "b84d6997dce941b2a89578982712f650"
         }
       ],
       "ai": {
@@ -234,7 +234,7 @@
       "hyperdrive": [
         {
           "binding": "HYPERDRIVE",
-          "id": "1d88352884a648fb8ff7e5abbf1f955e"
+          "id": "bd1ac32ac8654e3dac5a22b21e87c823"
         }
       ]
     }

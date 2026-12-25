@@ -144,6 +144,28 @@ export function createAuth(env: Env, requestUrl?: string) {
         scopes: ["openid", "profile", "email", "offline_access"],
         resources: [`${baseURL}/mcp`],
         clientRegistrationDefaultResources: [`${baseURL}/mcp`],
+        customAccessTokenClaims: async ({ user, referenceId }) => {
+          if (referenceId) {
+            return { org_id: referenceId };
+          }
+          if (!user?.id) {
+            return {};
+          }
+          const activeSession = await env.DB.prepare(
+            `SELECT activeOrganizationId FROM session WHERE userId = ? AND activeOrganizationId IS NOT NULL ORDER BY updatedAt DESC LIMIT 1`,
+          )
+            .bind(user.id)
+            .first<{ activeOrganizationId: string }>();
+          if (activeSession?.activeOrganizationId) {
+            return { org_id: activeSession.activeOrganizationId };
+          }
+          const memberRow = await env.DB.prepare(
+            `SELECT organizationId FROM member WHERE userId = ? ORDER BY createdAt DESC LIMIT 1`,
+          )
+            .bind(user.id)
+            .first<{ organizationId: string }>();
+          return memberRow?.organizationId ? { org_id: memberRow.organizationId } : {};
+        },
       }),
       cimd({
         metadataProfile: "mcp-2026-07-28",

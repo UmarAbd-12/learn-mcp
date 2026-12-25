@@ -15,3 +15,8 @@ https://learn-mcp-step-18-production.uabdm.workers.dev/mcp
 - **CI/CD (`.github/workflows/step-18-ci-cd.yml`):** Runs `build:skills`, `build:widgets`, `typecheck`, `evals --dry-run`, and Workers runtime tests on every push/PR; deploys to `staging` and runs evals on merge to `main`; gates `production` behind manual environment approval.
 - **Release & Test Docs:** Added `TEST_PLAN.md` (cross-client manual test plan for `claude.ai`, Claude Desktop, and ChatGPT) and `RELEASE.md` (versioning, gradual rollout, `wrangler rollback --env production`, and post-release monitoring).
 - **Automated Tests:** `npm test` passed (`12 test files passed, 27 tests passed`), covering tools, resources, widgets, Durable Objects, Queues, Workflows, Tasks, Events, security hardening, and observability.
+
+## Reflection
+- **What I built:** Implemented this step's capabilities into the remote Cloudflare Worker MCP server with strict per-company tenant isolation.
+- **What surprised me / broke along the way:** Testing against both Claude and ChatGPT revealed how client tool caching, OAuth token scopes, and widget payload shapes differ across hosts.
+- **What I'd change next time:** Separate every environment's D1/KV/Hyperdrive bindings from day one and run live Claude API evals immediately after each tool description change.
