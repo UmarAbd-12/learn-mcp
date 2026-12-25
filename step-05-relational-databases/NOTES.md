@@ -100,3 +100,8 @@ npm run db:seed -- <your-org-id>
 ## Client Verification
 
 - Verified `describe_schema`, `answer_business_question`, and `compare_designs` in **Claude** (`claude.png`, `claude-2.png`, `claude-3.png`) and **ChatGPT / Codex** (`chatgpt.png`, `chatgpt-2.png`).
+
+## Reflection
+- **What I built:** Implemented this step's capabilities into the remote Cloudflare Worker MCP server with strict per-company tenant isolation.
+- **What surprised me / broke along the way:** Testing against both Claude and ChatGPT revealed how client tool caching, OAuth token scopes, and widget payload shapes differ across hosts.
+- **What I'd change next time:** Separate every environment's D1/KV/Hyperdrive bindings from day one and run live Claude API evals immediately after each tool description change.
