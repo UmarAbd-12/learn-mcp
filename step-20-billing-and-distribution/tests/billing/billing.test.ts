@@ -1,5 +1,5 @@
 import { env, SELF } from "cloudflare:test";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import authMigrationSql from "../../migrations/0001_better_auth.sql?raw";
 import tenantsMigrationSql from "../../migrations/0002_tenants.sql?raw";
 import type { CallerContext } from "../../src/auth";
@@ -29,6 +29,7 @@ async function applyD1Migrations() {
 async function createUserAndAccessToken(
   name: string,
   email: string,
+  beforeToken?: (userId: string) => Promise<void>,
 ): Promise<{ userId: string; accessToken: string }> {
   const signUpRes = await SELF.fetch("http://localhost/api/auth/sign-up/email", {
     method: "POST",
@@ -37,6 +38,9 @@ async function createUserAndAccessToken(
   });
   expect(signUpRes.status).toBe(200);
   const signUpJson = (await signUpRes.json()) as { user: { id: string } };
+  if (beforeToken) {
+    await beforeToken(signUpJson.user.id);
+  }
   const rawCookie = signUpRes.headers.get("set-cookie") ?? "";
   const cookie = rawCookie
     .split(/,(?=\s*[^;]+=[^;]+)/)
@@ -203,16 +207,21 @@ describe("step-20 billing, Stripe webhooks, and quota isolation", () => {
 
   beforeAll(async () => {
     await applyD1Migrations();
-    adminA = await createUserAndAccessToken("Admin Bill A", "admin-bill-a@example.com");
-    memberA = await createUserAndAccessToken("Member Bill A", "member-bill-a@example.com");
-    adminB = await createUserAndAccessToken("Admin Bill B", "admin-bill-b@example.com");
-
     const orgA = `org-bill-a-${crypto.randomUUID().slice(0, 6)}`;
     const orgB = `org-bill-b-${crypto.randomUUID().slice(0, 6)}`;
 
-    await seedMembership(orgA, "Billing Corp A", adminA.userId, "admin");
-    await seedMembership(orgA, "Billing Corp A", memberA.userId, "member");
-    await seedMembership(orgB, "Billing Corp B", adminB.userId, "admin");
+    adminA = await createUserAndAccessToken("Admin Bill A", "admin-bill-a@example.com", async (uid) => {
+      await env.DB.prepare(`DELETE FROM member WHERE userId = ?`).bind(uid).run();
+      await seedMembership(orgA, "Billing Corp A", uid, "admin");
+    });
+    memberA = await createUserAndAccessToken("Member Bill A", "member-bill-a@example.com", async (uid) => {
+      await env.DB.prepare(`DELETE FROM member WHERE userId = ?`).bind(uid).run();
+      await seedMembership(orgA, "Billing Corp A", uid, "member");
+    });
+    adminB = await createUserAndAccessToken("Admin Bill B", "admin-bill-b@example.com", async (uid) => {
+      await env.DB.prepare(`DELETE FROM member WHERE userId = ?`).bind(uid).run();
+      await seedMembership(orgB, "Billing Corp B", uid, "admin");
+    });
 
     callerA = {
       orgId: orgA,
@@ -240,13 +249,35 @@ describe("step-20 billing, Stripe webhooks, and quota isolation", () => {
     expect(res.content?.[0]?.text).toContain("Forbidden (403)");
   });
 
+  it("throws DomainError when STRIPE_SECRET_KEY is missing instead of returning a fake checkout URL", async () => {
+    await expect(
+      createCheckoutSessionForCompany(
+        { ...env, STRIPE_SECRET_KEY: "" },
+        callerA,
+        "pro",
+        "http://localhost:8787",
+      ),
+    ).rejects.toThrow(/STRIPE_SECRET_KEY/i);
+  });
+
   it("ignores forged webhook metadata, deduplicates events, and ignores older out-of-order events", async () => {
+    const mockSessionId = `cs_test_mock_${crypto.randomUUID().slice(0, 10)}`;
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          id: mockSessionId,
+          url: `https://checkout.stripe.com/c/pay/${mockSessionId}`,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
     const session = await createCheckoutSessionForCompany(
-      env,
+      { ...env, STRIPE_SECRET_KEY: "sk_test_mock_key" },
       callerA,
       "pro",
       "http://localhost:8787",
     );
+    fetchSpy.mockRestore();
 
     const subId = `sub_test_${crypto.randomUUID().slice(0, 10)}`;
     const eventId = `evt_test_${crypto.randomUUID().slice(0, 10)}`;

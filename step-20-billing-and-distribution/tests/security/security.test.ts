@@ -28,6 +28,7 @@ async function applyD1Migrations() {
 async function createUserAndAccessToken(
   name: string,
   email: string,
+  beforeToken?: (userId: string) => Promise<void>,
 ): Promise<{ userId: string; accessToken: string }> {
   const signUpRes = await SELF.fetch("http://localhost/api/auth/sign-up/email", {
     method: "POST",
@@ -36,6 +37,9 @@ async function createUserAndAccessToken(
   });
   expect(signUpRes.status).toBe(200);
   const signUpJson = (await signUpRes.json()) as { user: { id: string } };
+  if (beforeToken) {
+    await beforeToken(signUpJson.user.id);
+  }
   const rawCookie = signUpRes.headers.get("set-cookie") ?? "";
   const cookie = rawCookie
     .split(/,(?=\s*[^;]+=[^;]+)/)
@@ -229,13 +233,18 @@ describe("step-16 security hardening", () => {
 
   beforeAll(async () => {
     await applyD1Migrations();
-    userA = await createUserAndAccessToken("Alice Sec", "alice-sec@example.com");
-    userB = await createUserAndAccessToken("Bob Sec", "bob-sec@example.com");
-    memberA = await createUserAndAccessToken("Member Sec", "member-sec@example.com");
-
-    await seedMembership("org-sec-a", "Sec Corp A", userA.userId, "admin");
-    await seedMembership("org-sec-a", "Sec Corp A", memberA.userId, "member");
-    await seedMembership("org-sec-b", "Sec Corp B", userB.userId, "admin");
+    userA = await createUserAndAccessToken("Alice Sec", "alice-sec@example.com", async (uid) => {
+      await env.DB.prepare(`DELETE FROM member WHERE userId = ?`).bind(uid).run();
+      await seedMembership("org-sec-a", "Sec Corp A", uid, "admin");
+    });
+    userB = await createUserAndAccessToken("Bob Sec", "bob-sec@example.com", async (uid) => {
+      await env.DB.prepare(`DELETE FROM member WHERE userId = ?`).bind(uid).run();
+      await seedMembership("org-sec-b", "Sec Corp B", uid, "admin");
+    });
+    memberA = await createUserAndAccessToken("Member Sec", "member-sec@example.com", async (uid) => {
+      await env.DB.prepare(`DELETE FROM member WHERE userId = ?`).bind(uid).run();
+      await seedMembership("org-sec-a", "Sec Corp A", uid, "member");
+    });
 
     await seedNeonTenantData("org-sec-a");
     await seedNeonTenantData("org-sec-b");

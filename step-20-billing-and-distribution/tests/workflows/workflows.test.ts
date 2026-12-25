@@ -24,6 +24,7 @@ async function applyD1Migrations() {
 async function createUserAndAccessToken(
   name: string,
   email: string,
+  beforeToken?: (userId: string) => Promise<void>,
 ): Promise<{ userId: string; accessToken: string }> {
   const signUpRes = await SELF.fetch("http://localhost/api/auth/sign-up/email", {
     method: "POST",
@@ -32,6 +33,9 @@ async function createUserAndAccessToken(
   });
   expect(signUpRes.status).toBe(200);
   const signUpJson = (await signUpRes.json()) as { user: { id: string } };
+  if (beforeToken) {
+    await beforeToken(signUpJson.user.id);
+  }
   const rawCookie = signUpRes.headers.get("set-cookie") ?? "";
   const cookie = rawCookie
     .split(/,(?=\s*[^;]+=[^;]+)/)
@@ -258,18 +262,20 @@ describe("step-13 Cloudflare Workflows durable sales reports", () => {
     const carol = await createUserAndAccessToken(
       "Carol Member",
       "carol-w13@stockroom.example",
-    );
-    await env.DB.prepare(`DELETE FROM member WHERE userId = ?`)
-      .bind(carol.userId)
-      .run();
-    await callMcp(
-      alice.accessToken,
-      "tools/call",
-      {
-        name: "invite_member",
-        arguments: { email: "carol-w13@stockroom.example", role: "member" },
+      async (uid) => {
+        await env.DB.prepare(`DELETE FROM member WHERE userId = ?`)
+          .bind(uid)
+          .run();
+        await callMcp(
+          alice.accessToken,
+          "tools/call",
+          {
+            name: "invite_member",
+            arguments: { email: "carol-w13@stockroom.example", role: "member" },
+          },
+          3,
+        );
       },
-      3,
     );
 
     const carolApprove = await callMcp(

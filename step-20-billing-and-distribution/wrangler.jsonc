@@ -14,15 +14,15 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "learn-mcp-step-06-auth",
-      "database_id": "6b7c4e0e-28bf-4fe1-9e11-6f1f947da118",
+      "database_name": "learn-mcp-step-20-auth",
+      "database_id": "bdc44aff-c5cb-4903-bc13-17303ed0049c",
       "migrations_dir": "migrations"
     }
   ],
   "kv_namespaces": [
     {
       "binding": "KV",
-      "id": "6695ae8b547c4ba58f39bb6dd23a0ab8"
+      "id": "f1bc15cc4ce74d6089a0e51ff2bc3c72"
     }
   ],
   "ai": {
@@ -80,7 +80,7 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "44887d3ffe8d43edb1d3099d9c376f70"
+      "id": "52999d8cf98c4860a1cb944c16a34539"
     }
   ]
 }

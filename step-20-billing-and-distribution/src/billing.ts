@@ -169,41 +169,45 @@ export async function createCheckoutSessionForCompany(
   const rec = env as unknown as Record<string, string | undefined>;
   const stripeKey = rec.STRIPE_SECRET_KEY;
 
-  let sessionId = `cs_test_${crypto.randomUUID().replace(/-/g, "").slice(0, 24)}`;
-  let checkoutUrl = `https://checkout.stripe.com/c/pay/${sessionId}`;
-
-  if (stripeKey && stripeKey.startsWith("sk_test_")) {
-    const body = new URLSearchParams({
-      mode: "subscription",
-      success_url: `${baseUrl}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${baseUrl}/billing/cancel`,
-      "line_items[0][quantity]": "1",
-      "line_items[0][price_data][currency]": "usd",
-      "line_items[0][price_data][unit_amount]": String(plan.priceCents),
-      "line_items[0][price_data][recurring][interval]": "month",
-      "line_items[0][price_data][product_data][name]": `Stockroom MCP — ${plan.name} Plan`,
-    });
-
-    try {
-      const resp = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${stripeKey}`,
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body,
-      });
-      if (resp.ok) {
-        const json = (await resp.json()) as { id?: string; url?: string };
-        if (json.id && json.url) {
-          sessionId = json.id;
-          checkoutUrl = json.url;
-        }
-      }
-    } catch {
-      // Fallback to deterministic test-mode URL if network is unavailable in unit tests
-    }
+  if (!stripeKey || !stripeKey.startsWith("sk_test_")) {
+    throw new DomainError(
+      "Stripe test-mode key (STRIPE_SECRET_KEY) is not configured. Cannot create a Checkout session.",
+    );
   }
+
+  const body = new URLSearchParams({
+    mode: "subscription",
+    success_url: `${baseUrl}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${baseUrl}/billing/cancel`,
+    "line_items[0][quantity]": "1",
+    "line_items[0][price_data][currency]": "usd",
+    "line_items[0][price_data][unit_amount]": String(plan.priceCents),
+    "line_items[0][price_data][recurring][interval]": "month",
+    "line_items[0][price_data][product_data][name]": `Stockroom MCP — ${plan.name} Plan`,
+  });
+
+  const resp = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${stripeKey}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body,
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text().catch(() => "");
+    throw new DomainError(
+      `Stripe Checkout session creation failed (HTTP ${resp.status})${errText ? `: ${errText.slice(0, 120)}` : "."}`,
+    );
+  }
+
+  const json = (await resp.json()) as { id?: string; url?: string };
+  if (!json.id || !json.url) {
+    throw new DomainError("Stripe Checkout returned an incomplete session response.");
+  }
+  const sessionId = json.id;
+  const checkoutUrl = json.url;
 
   const pool = getServicePool(env);
   try {
