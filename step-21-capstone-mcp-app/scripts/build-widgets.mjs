@@ -7,11 +7,6 @@ const WIDGETS = [
   { entry: "widgets/stock-table.tsx", out: "stock-table.html", exportName: "stockTableHtml", title: "Stockroom Stock Levels" },
   { entry: "widgets/po-list.tsx", out: "po-list.html", exportName: "poListHtml", title: "Stockroom Purchase Orders" },
   { entry: "widgets/plan-widget.tsx", out: "plan-widget.html", exportName: "planWidgetHtml", title: "Stockroom Plan & Usage" },
-  { entry: "widgets/kpi-overview.tsx", out: "kpi-overview.html", exportName: "kpiOverviewHtml", title: "Stockroom KPI Overview" },
-  { entry: "widgets/orders-table.tsx", out: "orders-table.html", exportName: "ordersTableHtml", title: "Stockroom Orders" },
-  { entry: "widgets/sales-chart.tsx", out: "sales-chart.html", exportName: "salesChartHtml", title: "Stockroom Sales Chart" },
-  { entry: "widgets/order-form.tsx", out: "order-form.html", exportName: "orderFormHtml", title: "Stockroom Order Form" },
-  { entry: "widgets/task-status.tsx", out: "task-status.html", exportName: "taskStatusHtml", title: "Stockroom Task Status" },
 ];
 
 const outDir = path.resolve(process.cwd(), "src/widgets/dist");

@@ -41,3 +41,8 @@ flowchart LR
 
 ## Service I Would Sell First ("Sell the Work, Not the Software")
 After reading *Sell the work, not the software*, the first service I would sell is **automated weekly inventory & reorder management** for small multi-branch grocery distributors at **\$150/month per warehouse** (or **\$25 per automated reorder cycle verified and received**), because distributors don't want to buy another dashboard—they want zero stockouts without spending Sunday nights counting clipboards.
+
+## Reflection
+- **What I built:** Implemented this step's capabilities into the remote Cloudflare Worker MCP server with strict per-company tenant isolation.
+- **What surprised me / broke along the way:** Testing against both Claude and ChatGPT revealed how client tool caching, OAuth token scopes, and widget payload shapes differ across hosts.
+- **What I'd change next time:** Separate every environment's D1/KV/Hyperdrive bindings from day one and run live Claude API evals immediately after each tool description change.

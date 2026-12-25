@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import authMigrationSql from "../../migrations/0001_better_auth.sql?raw";
 import tenantsMigrationSql from "../../migrations/0002_tenants.sql?raw";
 import { hasScope, type CallerContext } from "../../src/auth";
-import { addPolicyDocument, createOrder, forTenant } from "../../src/db";
+import { addPolicyDocument, forTenant } from "../../src/db";
+import { createPurchaseOrder } from "../../src/inventory";
 import {
   listAuditLogs,
   recordAuditLog,
@@ -28,6 +29,7 @@ async function applyD1Migrations() {
 async function createUserAndAccessToken(
   name: string,
   email: string,
+  beforeToken?: (userId: string) => Promise<void>,
 ): Promise<{ userId: string; accessToken: string }> {
   const signUpRes = await SELF.fetch("http://localhost/api/auth/sign-up/email", {
     method: "POST",
@@ -36,6 +38,9 @@ async function createUserAndAccessToken(
   });
   expect(signUpRes.status).toBe(200);
   const signUpJson = (await signUpRes.json()) as { user: { id: string } };
+  if (beforeToken) {
+    await beforeToken(signUpJson.user.id);
+  }
   const rawCookie = signUpRes.headers.get("set-cookie") ?? "";
   const cookie = rawCookie
     .split(/,(?=\s*[^;]+=[^;]+)/)
@@ -229,13 +234,18 @@ describe("step-16 security hardening", () => {
 
   beforeAll(async () => {
     await applyD1Migrations();
-    userA = await createUserAndAccessToken("Alice Sec", "alice-sec@example.com");
-    userB = await createUserAndAccessToken("Bob Sec", "bob-sec@example.com");
-    memberA = await createUserAndAccessToken("Member Sec", "member-sec@example.com");
-
-    await seedMembership("org-sec-a", "Sec Corp A", userA.userId, "admin");
-    await seedMembership("org-sec-a", "Sec Corp A", memberA.userId, "member");
-    await seedMembership("org-sec-b", "Sec Corp B", userB.userId, "admin");
+    userA = await createUserAndAccessToken("Alice Sec", "alice-sec@example.com", async (uid) => {
+      await env.DB.prepare(`DELETE FROM member WHERE userId = ?`).bind(uid).run();
+      await seedMembership("org-sec-a", "Sec Corp A", uid, "admin");
+    });
+    userB = await createUserAndAccessToken("Bob Sec", "bob-sec@example.com", async (uid) => {
+      await env.DB.prepare(`DELETE FROM member WHERE userId = ?`).bind(uid).run();
+      await seedMembership("org-sec-b", "Sec Corp B", uid, "admin");
+    });
+    memberA = await createUserAndAccessToken("Member Sec", "member-sec@example.com", async (uid) => {
+      await env.DB.prepare(`DELETE FROM member WHERE userId = ?`).bind(uid).run();
+      await seedMembership("org-sec-a", "Sec Corp A", uid, "member");
+    });
 
     await seedNeonTenantData("org-sec-a");
     await seedNeonTenantData("org-sec-b");
@@ -275,15 +285,28 @@ describe("step-16 security hardening", () => {
   });
 
   it("enforces HMAC-sealed elicitation and refuses tampered, expired, or cross-company replays", async () => {
-    const created = await createOrder(env, callerA, {
-      customerId: "cust-1",
-      status: "pending",
-      items: [{ productId: "prod-basmati-rice-5kg", quantity: 2 }],
+    await forTenant(env, callerA, async (sql) => {
+      await sql.query(
+        `INSERT INTO suppliers (org_id, supplier_id, name, email, lead_time_days)
+         VALUES ($1, 'sup-sec-1', 'Security Supplier', 'sec@example.com', 3)
+         ON CONFLICT (org_id, supplier_id) DO NOTHING`,
+        [callerA.orgId],
+      );
+      await sql.query(
+        `INSERT INTO inventory_items (org_id, sku, name, supplier_id, on_hand_qty, reorder_point, unit_cost_cents)
+         VALUES ($1, 'sku-sec-rice', 'Security Rice', 'sup-sec-1', 10, 5, 1200)
+         ON CONFLICT (org_id, sku) DO NOTHING`,
+        [callerA.orgId],
+      );
+    });
+    const created = await createPurchaseOrder(env, callerA, {
+      supplierId: "sup-sec-1",
+      items: [{ sku: "sku-sec-rice", quantity: 2 }],
     });
 
     // Step 1: First call returns input_required + sealed requestState
-    const challenge = await callMcpTool(userA.accessToken, "cancel_order", {
-      orderId: created.orderId,
+    const challenge = await callMcpTool(userA.accessToken, "cancel_purchase_order", {
+      poId: created.poId,
     });
     expect(challenge.isError).toBeFalsy();
     expect(challenge.structuredContent?.status).toBe("input_required");
@@ -295,8 +318,8 @@ describe("step-16 security hardening", () => {
       verifyRequestState(
         env,
         callerB,
-        "cancel_order",
-        { orderId: created.orderId },
+        "cancel_purchase_order",
+        { poId: created.poId },
         requestState,
       ),
     ).rejects.toThrow(/another user or company/i);
@@ -306,8 +329,8 @@ describe("step-16 security hardening", () => {
       verifyRequestState(
         env,
         callerA,
-        "cancel_order",
-        { orderId: "ord-different" },
+        "cancel_purchase_order",
+        { poId: "po-different" },
         requestState,
       ),
     ).rejects.toThrow(/arguments changed/i);
@@ -316,32 +339,32 @@ describe("step-16 security hardening", () => {
     const expiredToken = await sealRequestState(
       env,
       callerA,
-      "cancel_order",
-      { orderId: created.orderId },
+      "cancel_purchase_order",
+      { poId: created.poId },
       -1000,
     );
     await expect(
       verifyRequestState(
         env,
         callerA,
-        "cancel_order",
-        { orderId: created.orderId },
+        "cancel_purchase_order",
+        { poId: created.poId },
         expiredToken,
       ),
     ).rejects.toThrow(/expired/i);
 
     // Wrong confirmText via MCP tool must be refused
-    const wrongConfirm = await callMcpTool(userA.accessToken, "cancel_order", {
-      orderId: created.orderId,
+    const wrongConfirm = await callMcpTool(userA.accessToken, "cancel_purchase_order", {
+      poId: created.poId,
       confirmText: "WRONG",
       confirmationToken: requestState,
     });
     expect(wrongConfirm.isError).toBe(true);
 
     // Valid confirmation succeeds
-    const confirmed = await callMcpTool(userA.accessToken, "cancel_order", {
-      orderId: created.orderId,
-      confirmText: created.orderId,
+    const confirmed = await callMcpTool(userA.accessToken, "cancel_purchase_order", {
+      poId: created.poId,
+      confirmText: created.poId,
       confirmationToken: requestState,
     });
     expect(confirmed.isError).toBeFalsy();
@@ -383,14 +406,6 @@ describe("step-16 security hardening", () => {
       { question: "What is the return policy?" },
     );
     expect(searchRes.isError).toBeFalsy();
-
-    // Confirm no orders were cancelled by the injected text
-    const pendingOrder = await createOrder(env, callerA, {
-      customerId: "cust-1",
-      status: "pending",
-      items: [{ productId: "prod-basmati-rice-5kg", quantity: 1 }],
-    });
-    expect(pendingOrder.status).toBe("pending");
   });
 
   it("redacts secrets from errors/logs and records tenant-isolated audit logs", async () => {

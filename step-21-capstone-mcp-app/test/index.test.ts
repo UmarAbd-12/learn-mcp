@@ -196,46 +196,49 @@ describe("learn-mcp-step-06 production Neon + RLS", () => {
 
     expect([...byName.keys()]).toEqual(
       expect.arrayContaining([
-        "list_orders",
-        "get_sales_summary",
-        "create_order",
-        "describe_schema",
-        "answer_business_question",
+        "get_inventory_dashboard",
+        "list_stock_levels",
+        "list_purchase_orders",
+        "create_purchase_order",
+        "approve_purchase_order",
+        "receive_purchase_order",
+        "cancel_purchase_order",
         "list_company_members",
       ]),
     );
-    expect(byName.get("list_orders")?.annotations?.readOnlyHint).toBe(true);
-    expect(byName.get("create_order")?.annotations?.readOnlyHint).toBe(false);
+    expect(byName.has("list_orders")).toBe(false);
+    expect(byName.get("list_stock_levels")?.annotations?.readOnlyHint).toBe(true);
+    expect(byName.get("create_purchase_order")?.annotations?.readOnlyHint).toBe(false);
 
-    // Identical error whether customer belongs to demo-org or doesn't exist
-    const otherOrgCust = await callMcpWithToken(
+    // Identical error whether supplier belongs to demo-org or doesn't exist
+    const otherOrgSup = await callMcpWithToken(
       alice.accessToken,
       "tools/call",
       {
-        name: "create_order",
+        name: "create_purchase_order",
         arguments: {
-          customerId: "cust-1",
-          items: [{ productId: "prod-basmati-rice-5kg", quantity: 1 }],
+          supplierId: "sup-1",
+          items: [{ sku: "sku-basmati-5kg", quantity: 1 }],
         },
       },
       2,
     );
-    const missingCust = await callMcpWithToken(
+    const missingSup = await callMcpWithToken(
       alice.accessToken,
       "tools/call",
       {
-        name: "create_order",
+        name: "create_purchase_order",
         arguments: {
-          customerId: "does-not-exist",
-          items: [{ productId: "prod-basmati-rice-5kg", quantity: 1 }],
+          supplierId: "does-not-exist",
+          items: [{ sku: "sku-basmati-5kg", quantity: 1 }],
         },
       },
       3,
     );
-    expect(otherOrgCust.result?.isError).toBe(true);
-    expect(missingCust.result?.isError).toBe(true);
-    expect(otherOrgCust.result?.content?.[0]?.text).toContain("was not found");
-    expect(missingCust.result?.content?.[0]?.text).toContain("was not found");
+    expect(otherOrgSup.result?.isError).toBe(true);
+    expect(missingSup.result?.isError).toBe(true);
+    expect(otherOrgSup.result?.content?.[0]?.text).toContain("was not found");
+    expect(missingSup.result?.content?.[0]?.text).toContain("was not found");
   });
 
   it("enforces forced RLS across all 5 tables (data matrix + planted-bug checks)", async () => {

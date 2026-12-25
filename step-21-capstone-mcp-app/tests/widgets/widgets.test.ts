@@ -156,12 +156,12 @@ async function callMcp(
   };
 }
 
-describe("step-09 MCP Apps React widgets", () => {
+describe("step-21 Stockroom Inventory MCP Apps React widgets", () => {
   beforeAll(async () => {
     await applyD1Migrations();
   });
 
-  it("registers ui:// resources and links tools with _meta.ui.resourceUri", async () => {
+  it("registers ui:// resources and links Inventory tools with _meta.ui.resourceUri", async () => {
     const user = await createUserAndAccessToken(
       "Widget Tester",
       "widget-test@stockroom.example",
@@ -174,23 +174,24 @@ describe("step-09 MCP Apps React widgets", () => {
     }>;
     const byName = new Map(tools.map((t) => [t.name, t]));
 
-    expect(byName.get("list_orders")?._meta?.ui?.resourceUri).toBe(
-      "ui://widgets/orders-table.html",
+    expect(byName.get("get_inventory_dashboard")?._meta?.ui?.resourceUri).toBe(
+      "ui://widgets/inventory-kpi.html",
     );
-    expect(byName.get("get_sales_summary")?._meta?.ui?.resourceUri).toBe(
-      "ui://widgets/sales-chart.html",
+    expect(byName.get("list_stock_levels")?._meta?.ui?.resourceUri).toBe(
+      "ui://widgets/stock-table.html",
     );
-    expect(byName.get("open_order_form")?._meta?.ui?.resourceUri).toBe(
-      "ui://widgets/order-form.html",
+    expect(byName.get("list_purchase_orders")?._meta?.ui?.resourceUri).toBe(
+      "ui://widgets/po-list.html",
     );
-    expect(byName.get("create_order")?._meta?.ui?.resourceUri).toBe(
-      "ui://widgets/order-form.html",
+    expect(byName.get("get_my_plan")?._meta?.ui?.resourceUri).toBe(
+      "ui://widgets/plan-widget.html",
     );
 
     for (const uri of [
-      "ui://widgets/orders-table.html",
-      "ui://widgets/sales-chart.html",
-      "ui://widgets/order-form.html",
+      "ui://widgets/inventory-kpi.html",
+      "ui://widgets/stock-table.html",
+      "ui://widgets/po-list.html",
+      "ui://widgets/plan-widget.html",
     ]) {
       const readRes = await callMcp(
         user.accessToken,
@@ -209,18 +210,16 @@ describe("step-09 MCP Apps React widgets", () => {
       expect(contents[0].text).toContain("<div id=\"root\"></div>");
     }
 
-    // open_order_form only returns the caller's own company options (0 from demo-org)
-    const formRes = await callMcp(
+    // list_stock_levels only returns the caller's own company stock (0 for a fresh company)
+    const stockRes = await callMcp(
       user.accessToken,
       "tools/call",
-      { name: "open_order_form", arguments: {} },
+      { name: "list_stock_levels", arguments: {} },
       3,
     );
-    const structured = formRes.result?.structuredContent as {
-      customers: unknown[];
-      products: unknown[];
+    const structured = stockRes.result?.structuredContent as {
+      items: unknown[];
     };
-    expect(structured.customers).toHaveLength(0);
-    expect(structured.products).toHaveLength(0);
+    expect(structured.items).toHaveLength(0);
   });
 });

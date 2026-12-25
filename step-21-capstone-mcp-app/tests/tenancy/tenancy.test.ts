@@ -50,6 +50,7 @@ async function applyD1Migrations() {
 async function createUserAndAccessToken(
   name: string,
   email: string,
+  beforeToken?: (userId: string) => Promise<void>,
 ): Promise<{ userId: string; accessToken: string }> {
   const signUpRes = await SELF.fetch("http://localhost/api/auth/sign-up/email", {
     method: "POST",
@@ -62,6 +63,9 @@ async function createUserAndAccessToken(
   });
   expect(signUpRes.status).toBe(200);
   const signUpJson = (await signUpRes.json()) as { user: { id: string } };
+  if (beforeToken) {
+    await beforeToken(signUpJson.user.id);
+  }
   const rawCookie = signUpRes.headers.get("set-cookie") ?? "";
   const cookie = rawCookie
     .split(/,(?=\s*[^;]+=[^;]+)/)
@@ -293,22 +297,24 @@ describe("step-07 multi-tenancy & cross-tenant isolation", () => {
     const carol = await createUserAndAccessToken(
       "Carol Member",
       "carol-t7@stockroom.example",
-    );
-    // Remove Carol's auto-created personal org so she only belongs to Alice's org
-    await env.DB.prepare(`DELETE FROM member WHERE userId = ?`)
-      .bind(carol.userId)
-      .run();
+      async (uid) => {
+        // Remove Carol's auto-created personal org so she only belongs to Alice's org
+        await env.DB.prepare(`DELETE FROM member WHERE userId = ?`)
+          .bind(uid)
+          .run();
 
-    const inviteRes = await callMcp(
-      alice.accessToken,
-      "tools/call",
-      {
-        name: "invite_member",
-        arguments: { email: "carol-t7@stockroom.example", role: "member" },
+        const inviteRes = await callMcp(
+          alice.accessToken,
+          "tools/call",
+          {
+            name: "invite_member",
+            arguments: { email: "carol-t7@stockroom.example", role: "member" },
+          },
+          2,
+        );
+        expect(inviteRes.result?.isError).not.toBe(true);
       },
-      2,
     );
-    expect(inviteRes.result?.isError).not.toBe(true);
 
     const forbiddenUpdate = await callMcp(
       carol.accessToken,

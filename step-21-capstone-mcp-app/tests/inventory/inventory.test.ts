@@ -27,6 +27,7 @@ async function applyD1Migrations() {
 async function createUserAndAccessToken(
   name: string,
   email: string,
+  beforeToken?: (userId: string) => Promise<void>,
 ): Promise<{ userId: string; accessToken: string }> {
   const signUpRes = await SELF.fetch("http://localhost/api/auth/sign-up/email", {
     method: "POST",
@@ -35,6 +36,9 @@ async function createUserAndAccessToken(
   });
   expect(signUpRes.status).toBe(200);
   const signUpJson = (await signUpRes.json()) as { user: { id: string } };
+  if (beforeToken) {
+    await beforeToken(signUpJson.user.id);
+  }
   const rawCookie = signUpRes.headers.get("set-cookie") ?? "";
   const cookie = rawCookie
     .split(/,(?=\s*[^;]+=[^;]+)/)
@@ -205,13 +209,18 @@ describe("step-21 Stockroom Inventory capstone", () => {
 
   beforeAll(async () => {
     await applyD1Migrations();
-    adminA = await createUserAndAccessToken("Inv Admin A", "inv-admin-a@example.com");
-    memberA = await createUserAndAccessToken("Inv Member A", "inv-member-a@example.com");
-    adminB = await createUserAndAccessToken("Inv Admin B", "inv-admin-b@example.com");
-
-    await seedMembership(orgA, "Relish's Company", adminA.userId, "admin");
-    await seedMembership(orgA, "Relish's Company", memberA.userId, "member");
-    await seedMembership(orgB, "Abdullah's Company", adminB.userId, "admin");
+    adminA = await createUserAndAccessToken("Inv Admin A", "inv-admin-a@example.com", async (uid) => {
+      await env.DB.prepare(`DELETE FROM member WHERE userId = ?`).bind(uid).run();
+      await seedMembership(orgA, "Relish's Company", uid, "admin");
+    });
+    memberA = await createUserAndAccessToken("Inv Member A", "inv-member-a@example.com", async (uid) => {
+      await env.DB.prepare(`DELETE FROM member WHERE userId = ?`).bind(uid).run();
+      await seedMembership(orgA, "Relish's Company", uid, "member");
+    });
+    adminB = await createUserAndAccessToken("Inv Admin B", "inv-admin-b@example.com", async (uid) => {
+      await env.DB.prepare(`DELETE FROM member WHERE userId = ?`).bind(uid).run();
+      await seedMembership(orgB, "Abdullah's Company", uid, "admin");
+    });
 
     callerA = {
       orgId: orgA,

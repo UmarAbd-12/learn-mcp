@@ -14,15 +14,15 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "learn-mcp-step-06-auth",
-      "database_id": "6b7c4e0e-28bf-4fe1-9e11-6f1f947da118",
+      "database_name": "learn-mcp-step-21-prod-auth",
+      "database_id": "0de6f875-6371-4a98-adfd-6508ce5ffd31",
       "migrations_dir": "migrations"
     }
   ],
   "kv_namespaces": [
     {
       "binding": "KV",
-      "id": "6695ae8b547c4ba58f39bb6dd23a0ab8"
+      "id": "552278d0275d45c58e4d24418db4c18a"
     }
   ],
   "ai": {
@@ -80,7 +80,78 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "8411a62c4c9f4229b4dd52996233db1f"
+      "id": "b0dd031ec42c4c31a8efaba8fce6a9b8"
     }
-  ]
+  ],
+  "env": {
+    "staging": {
+      "name": "learn-mcp-step-21-staging",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "learn-mcp-step-21-staging-auth",
+          "database_id": "10b4916a-0630-421e-b814-90fcd76f3f0b",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "KV",
+          "id": "a244b64e92104e42a97ccbce99da3db3"
+        }
+      ],
+      "ai": {
+        "binding": "AI"
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_STATE",
+            "class_name": "UserState"
+          }
+        ]
+      },
+      "queues": {
+        "producers": [
+          {
+            "binding": "ORDER_IMPORTS_QUEUE",
+            "queue": "order-imports-step-21-staging"
+          },
+          {
+            "binding": "EVENTS_QUEUE",
+            "queue": "events-step-21-staging"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "order-imports-step-21-staging",
+            "max_batch_size": 10,
+            "max_batch_timeout": 5,
+            "max_retries": 3,
+            "dead_letter_queue": "order-imports-step-21-staging-dlq"
+          },
+          {
+            "queue": "events-step-21-staging",
+            "max_batch_size": 10,
+            "max_batch_timeout": 5,
+            "max_retries": 3,
+            "dead_letter_queue": "events-step-21-staging-dlq"
+          }
+        ]
+      },
+      "workflows": [
+        {
+          "name": "generate-sales-report-step-21-staging",
+          "binding": "SALES_REPORT_WORKFLOW",
+          "class_name": "GenerateSalesReportWorkflow"
+        }
+      ],
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "9177272a3d7649ca88ed914704c026e4"
+        }
+      ]
+    }
+  }
 }
