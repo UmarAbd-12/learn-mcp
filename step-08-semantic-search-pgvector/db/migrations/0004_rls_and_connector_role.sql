@@ -7,7 +7,7 @@
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'stockroom_connector') THEN
-    CREATE ROLE stockroom_connector WITH LOGIN NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD 'stockroom_connector_dev_pw';
+    CREATE ROLE stockroom_connector WITH LOGIN NOCREATEDB NOCREATEROLE NOBYPASSRLS;
   END IF;
 END
 $$;

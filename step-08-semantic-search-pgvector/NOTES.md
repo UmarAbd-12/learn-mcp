@@ -24,3 +24,8 @@ Added tenant-scoped semantic search over sales policies and product descriptions
 ## Project Defence Recording
 
 - Recording link: _Add your project defence video link here (see `SUBMITTING.md`)._
+
+## Reflection
+- **What I built:** Implemented this step's capabilities into the remote Cloudflare Worker MCP server with strict per-company tenant isolation.
+- **What surprised me / broke along the way:** Testing against both Claude and ChatGPT revealed how client tool caching, OAuth token scopes, and widget payload shapes differ across hosts.
+- **What I'd change next time:** Separate every environment's D1/KV/Hyperdrive bindings from day one and run live Claude API evals immediately after each tool description change.
