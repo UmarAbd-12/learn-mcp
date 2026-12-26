@@ -18,6 +18,10 @@ function htmlPage(title: string, body: string): Response {
     .tab { flex: 1; padding: 8px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: #94a3b8; cursor: pointer; font-weight: 600; }
     .tab.active { background: #3b82f6; color: white; border-color: #3b82f6; }
     .err { color: #fca5a5; font-size: 0.85rem; margin-top: 10px; min-height: 1.2em; }
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap input { padding-right: 42px; }
+    .pw-toggle { position: absolute; right: 6px; width: auto; margin-top: 0; padding: 6px; background: transparent; color: #94a3b8; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; }
+    .pw-toggle:hover { color: #f8fafc; background: rgba(148, 163, 184, 0.12); }
   </style>
 </head>
 <body>
@@ -48,7 +52,15 @@ export function renderSignInPage(): Response {
       <label for="email">Email</label>
       <input id="email" type="email" required placeholder="alex@stockroom.example" />
       <label for="password">Password</label>
-      <input id="password" type="password" required minlength="8" placeholder="Minimum 8 characters" />
+      <div class="pw-wrap">
+        <input id="password" type="password" required minlength="8" placeholder="Minimum 8 characters" />
+        <button type="button" class="pw-toggle" id="toggle-pw" aria-label="Show password" aria-pressed="false" title="Show password">
+          <svg id="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+      </div>
       <button type="submit" id="submit-btn">Sign in</button>
       <div class="err" id="err"></div>
     </form>
@@ -59,6 +71,19 @@ export function renderSignInPage(): Response {
       const nameWrap = document.getElementById('name-wrap');
       const submitBtn = document.getElementById('submit-btn');
       const errEl = document.getElementById('err');
+      const pwInput = document.getElementById('password');
+      const togglePw = document.getElementById('toggle-pw');
+
+      togglePw.onclick = () => {
+        const show = pwInput.type === 'password';
+        pwInput.type = show ? 'text' : 'password';
+        togglePw.setAttribute('aria-pressed', String(show));
+        togglePw.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        togglePw.title = show ? 'Hide password' : 'Show password';
+        togglePw.innerHTML = show
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>'
+          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+      };
 
       tabIn.onclick = () => { mode = 'signin'; tabIn.classList.add('active'); tabUp.classList.remove('active'); nameWrap.style.display = 'none'; submitBtn.textContent = 'Sign in'; };
       tabUp.onclick = () => { mode = 'signup'; tabUp.classList.add('active'); tabIn.classList.remove('active'); nameWrap.style.display = 'block'; submitBtn.textContent = 'Create account'; };
