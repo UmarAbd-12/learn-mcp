@@ -99,7 +99,7 @@ npm run db:seed -- <your-org-id>
 
 ## Client Verification
 
-- Verified `describe_schema`, `answer_business_question`, and `compare_designs` in **Claude** (`claude.png`, `claude-2.png`, `claude-3.png`) and **ChatGPT / Codex** (`chatgpt.png`, `chatgpt-2.png`).
+- Verified `describe_schema`, `answer_business_question`, and `compare_designs` in **Claude** (`claude.png`, `claude-2.png`, `claude-3.png`) and **ChatGPT / Codex** (`chatgpt.png`).
 
 ## Reflection
 - **What I built:** Implemented this step's capabilities into the remote Cloudflare Worker MCP server with strict per-company tenant isolation.
