@@ -282,7 +282,7 @@ export default {
       return withCors(
         Response.json({
           resource: `${url.origin}/mcp`,
-          authorization_servers: [url.origin],
+          authorization_servers: [`${url.origin}/api/auth`],
           scopes_supported: ["openid", "profile", "email", "offline_access"],
           bearer_methods_supported: ["header"],
         }),
@@ -291,7 +291,11 @@ export default {
 
     const auth = createAuth(envArg, request.url);
 
-    if (url.pathname === "/.well-known/oauth-authorization-server") {
+    if (
+      url.pathname === "/.well-known/oauth-authorization-server" ||
+      url.pathname === "/.well-known/oauth-authorization-server/api/auth" ||
+      url.pathname === "/api/auth/.well-known/oauth-authorization-server"
+    ) {
       return withCors(await oauthProviderAuthServerMetadata(auth)(request));
     }
 
