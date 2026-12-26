@@ -28,7 +28,7 @@ npm run deploy
 
 ## Client Verification
 
-- Verified in **Claude** (`claude.png`, `claude-2.png`) and **ChatGPT / Codex** (`chatgpt.png`, `chatgpt-2.png`), including creating a note in Claude and listing/deleting it from ChatGPT/Codex via shared Workers KV state.
+- Verified in **Claude** (`claude.png`, `claude-2.png`) and **ChatGPT / Codex** (`chatgpt.png`), including creating a note in Claude and listing/deleting it from ChatGPT/Codex via shared Workers KV state.
 
 ## Reflection
 - **What I built:** Implemented this step's capabilities into the remote Cloudflare Worker MCP server with strict per-company tenant isolation.
